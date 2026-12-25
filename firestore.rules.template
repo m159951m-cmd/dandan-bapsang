@@ -1,0 +1,41 @@
+// /family/plan: { rev: int, body: string (JSON family backup) }
+// /members/{email}: { active: true } maintained by the owner only.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == "google.com"
+        && request.auth.token.email is string;
+    }
+    function owner() {
+      return signedIn() && request.auth.token.email.lower() == '__OWNER_EMAIL__';
+    }
+    function family() {
+      return owner() || (signedIn() &&
+        exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower())));
+    }
+    function validMember(email) {
+      let d = request.resource.data;
+      return email.size() <= 254 && email.matches('^[^@/ ]+@[^@/ ]+[.][^@/ ]+$')
+        && email == email.lower() && d.keys().hasOnly(['active']) && d.active == true;
+    }
+    function validPlan() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['body','rev']) && d.rev is int && d.rev > 0
+        && d.body is string && d.body.size() >= 2 && d.body.size() < 950000;
+    }
+    match /members/{email} {
+      allow get, list, delete: if owner();
+      allow create, update: if owner() && validMember(email);
+    }
+    match /family/plan {
+      allow get: if family();
+      allow create: if family() && validPlan() && request.resource.data.rev == 1;
+      allow update: if family() && validPlan() && request.resource.data.rev == resource.data.rev + 1;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

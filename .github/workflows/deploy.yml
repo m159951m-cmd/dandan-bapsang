@@ -1,0 +1,28 @@
+name: Publish family planner
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: firebase-hosting
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/meal.test.cjs && node --check public/cloud.js
+      - run: npx -y firebase-tools@16.0.1 --version
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: dandan-bapsang-3jkx3w
+          workload_identity_provider: projects/532393111392/locations/global/workloadIdentityPools/dandan-github/providers/actions
+      - run: npx -y firebase-tools@16.0.1 deploy --only hosting --project dandan-bapsang-3jkx3w --non-interactive
