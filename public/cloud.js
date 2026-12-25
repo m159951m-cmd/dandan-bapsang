@@ -15,4 +15,3 @@ notice.className = 'note';
 notice.textContent = '미리보기 · 이 브라우저에만 저장됩니다.';
 app.before(notice);
 sync();
-
