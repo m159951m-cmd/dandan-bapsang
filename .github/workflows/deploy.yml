@@ -26,3 +26,9 @@ jobs:
           project_id: dandan-bapsang-3jkx3w
           workload_identity_provider: projects/532393111392/locations/global/workloadIdentityPools/dandan-github/providers/actions
       - run: npx -y firebase-tools@16.0.1 deploy --only hosting --project dandan-bapsang-3jkx3w --non-interactive
+      - if: failure()
+        name: Show deployment error category
+        run: |
+          if test -f firebase-debug.log; then
+            grep -E 'Error:|HTTP Error|^.*\[status\]|^.*\[error\]' firebase-debug.log | grep -viE 'token|secret|credential|cookie|authorization' | cut -c1-230 | tail -15 || true
+          fi
