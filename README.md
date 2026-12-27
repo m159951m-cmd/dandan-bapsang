@@ -25,4 +25,4 @@ Google 계정으로 로그인하세요. 소유자는 **우리 가족 → 가족 
 
 - Cloud Firestore Standard 서울 리전의 family/plan 문서에 버전과 기록을 저장합니다. members 컬렉션은 소유자만 관리합니다.
 - 배포 작업은 Hosting만 배포합니다. 보안 규칙은 공개 소스에서 자동 배포하지 않습니다. 규칙 변경은 소유자가 firestore.rules.template 파일을 로컬 firestore.rules로 복사하고 __OWNER_EMAIL__ 부분을 본인의 소문자 Google 이메일로 교체한 후 검토하고 `npx -y firebase-tools@latest deploy --only firestore:rules`로 적용합니다.
-- 쿠팡 검색 및 상품 링크 보관을 지원합니다. API 키나 비공개 서버 구성은 포함하지 않습니다.
+- 소유자는 **우리 가족 → 쿠팡 API 연결 관리**에서 쿠팡 파트너스 키를 등록하거나 해제할 수 있습니다. 등록 시 달걀 상품 검색을 시험합니다. 키는 전용 서버에서 암호화하며 앱 백업에는 포함하지 않습니다. 장보기의 **쿠팡 상품·가격 조회**로 검색하고 필요하면 표시 가격을 구매 금액에 반영합니다. 실제 주문과 결제는 쿠팡에서 진행하세요.

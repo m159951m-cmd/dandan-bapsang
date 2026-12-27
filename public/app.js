@@ -403,14 +403,14 @@ function shop() {
   app.innerHTML =
     "<h1>장보기</h1>" +
     month() +
-    "<p class=note>7일치 재료예요. 이름과 단위가 같은 양은 합쳤어요. 자주 사는 상품은 링크를 저장하세요. 장바구니 담기와 결제는 쿠팡에서 진행해요. 체크 표시는 가족끼리 공유하는 구매 기록이에요.</p><h2>입력한 금액 " +
+    "<p class=note>7일치 재료예요. 이름과 단위가 같은 양은 합쳤어요. 상품·가격 조회를 누르면 해당 재료명으로 쿠팡을 검색해요. 장바구니 담기와 결제는 쿠팡에서 진행해요. 체크 표시는 가족끼리 공유하는 구매 기록이에요.</p><h2>입력한 금액 " +
     total.toLocaleString("ko-KR") +
     "원</h2>" +
     [...list.values()]
       .map((x, i) => {
         let label = x.n + " " + Number(x.v.toFixed(2)) + x.u;
         let url = safeProduct(state.links?.["item:" + x.n]);
-        return `<div class=list><label><input style="width:20px;height:20px;vertical-align:middle;margin:6px 12px" type=checkbox ${state.check?.[week()]?.includes(label) ? "checked" : ""} onchange="check(this)">${esc(label)}</label><div class=bar><a style="font-size:14px" target=_blank rel="noopener noreferrer" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.n)}">쿠팡 검색</a><button class=mini onclick="product(${i})">${url ? "링크 변경" : "상품 연결"}</button><button class=soft onclick="price(${i})">${state.prices?.[week()]?.[label] != null ? Number(state.prices[week()][label]).toLocaleString() + "원" : "금액 입력"}</button></div>${url ? '<a style="display:block;text-align:center;text-decoration:none" class="solid wide" target=_blank rel="noopener noreferrer" href="' + esc(url) + '">저장한 쿠팡 상품 열기</a>' : ""}</div>`;
+        return `<div class=list><label><input style="width:20px;height:20px;vertical-align:middle;margin:6px 12px" type=checkbox ${state.check?.[week()]?.includes(label) ? "checked" : ""} onchange="check(this)">${esc(label)}</label>${local ? "" : '<button class="wide solid" onclick="lookupMarket('+i+')">쿠팡 상품·가격 조회</button>'}<div class=bar><a style="font-size:14px" target=_blank rel="noopener noreferrer" href="https://www.coupang.com/np/search?q=${encodeURIComponent(x.n)}">쿠팡 검색</a><button class=mini onclick="product(${i})">${url ? "링크 변경" : "상품 연결"}</button><button class=soft onclick="price(${i})">${state.prices?.[week()]?.[label] != null ? Number(state.prices[week()][label]).toLocaleString() + "원" : "금액 입력"}</button></div>${url ? '<a style="display:block;text-align:center;text-decoration:none" class="solid wide" target=_blank rel="noopener noreferrer" href="' + esc(url) + '">저장한 쿠팡 상품 열기</a>' : ""}</div>`;
       })
       .join("");
 }
