@@ -30,3 +30,11 @@ test('stored links must use Coupang HTTPS and backup IDs must be safe',()=>{
  assert.equal(run('valid(state)'),true);
  assert.equal(run('state.p.bad=Array(21).fill("foo");valid(state)'),false);
 });
+
+test('home and shopping use the same weekly prices',()=>{
+ const run=boot();
+ assert.equal(run('shoppingData().total'),0);
+ assert.equal(run('state.prices={[week()]:{[basket[0]]:12300,[basket[1]]:4500}};shoppingData().total'),16800);
+ assert.equal(run('shoppingData().priced'),2);
+ assert.equal(run('offset++;shoppingData().total'),0);
+});

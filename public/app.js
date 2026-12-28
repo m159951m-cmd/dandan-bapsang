@@ -131,68 +131,38 @@ async function save(change, done) {
     busy = false;
   }
 }
-function bowl(i, hero = false) {
-  let c = ["#ec9347", "#8eab67", "#c47552", "#e2b446", "#d86445"][i % 5];
-  return (
-    '<svg aria-hidden="true" viewBox="0 0 160 140"><ellipse cx="80" cy="119" rx="59" ry="9" fill="#633b241a"/><path d="M111 72L132 9M120 71L145 14" stroke="#9c5937" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="69" rx="66" ry="32" fill="' +
-    c +
-    '"/><ellipse cx="80" cy="67" rx="60" ry="27" fill="#fff6d8"/>' +
-    (hero
-      ? '<path fill="#fffdf5" d="M25 65Q15 46 35 42Q33 21 56 26Q69 5 88 23Q111 14 116 37Q139 36 135 65Z"/><path d="M54 24Q29 21 36 7Q50 6 54 24M55 22Q53 1 73 5Q72 21 55 22" fill="#54935b"/>'
-      : "") +
-    arr(30)
-      .map(
-        (j) =>
-          '<rect x="' +
-          (76 + Math.cos(j * 2.4) * Math.sqrt(j) * 9) +
-          '" y="' +
-          (62 + Math.sin(j * 2.4) * Math.sqrt(j) * 3.6) +
-          '" width="' +
-          ((j % 3) + 8) +
-          '" height="8" rx="' +
-          ((j % 3) + 2) +
-          '" fill="' +
-          [c, "#f7c24c", "#75a256", "#ef9562", "#fffbee"][(j + i) % 5] +
-          '"/>',
-      )
-      .join("") +
-    '<path d="M14 68Q80 116 146 68Q139 124 80 124Q22 124 14 68" fill="' +
-    (hero ? "#34775a" : c) +
-    '"/><path d="M26 83Q80 117 134 83" fill="none" stroke="#fff9" stroke-width="3"/>' +
-    (hero
-      ? '<g fill="#fff9e5"><circle cx="64" cy="105" r="3"/><circle cx="96" cy="105" r="3"/></g><path d="M74 107q6 9 12 0" stroke="white" stroke-width="3" fill="none"/>'
-      : "") +
-    "</svg>"
-  );
+function picture(index) {
+  return `<span aria-hidden="true" class="art" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`;
 }
+function dish(r){
+  const icons=[2,3,4,15,7,8,6,3,11,2,9,3,5,15,11,6,10,14,12,13,9,6,14,4];
+  if(!state.r[r.id] && r.id.startsWith("r"))return picture(icons[Number(r.id.slice(1))]??1);
+  const map=[[/팬케이크/,12],[/파스타/,7],[/국수|면/,10],[/수프|스프|단호박/,6],[/연어|생선/,8],[/국|탕/,4],[/오트|바나나/,2],[/죽/,15],[/볶음밥/,9],[/두부/,11],[/달걀|계란/,5],[/소고기/,14],[/덮밥|닭/,3]];
+  return picture(map.find(([match])=>match.test(r.name))?.[1]??1)
+}
+const chevron='<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" stroke="#788394" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+const icons=[
+  '<path d="M2 10Q2 9 3 8L10 2.5Q12 1 14 2.5L21 8Q22 9 22 10V19Q22 22 19 22H15V16H9V22H5Q2 22 2 19Z"/>',
+  '<path d="M5 15a6 6 0 0 1 1-11 7 7 0 0 1 12 0 6 6 0 0 1 1 11v3H5zM5 19.5h14v1Q19 23 17 23H7Q5 23 5 21Z"/>',
+  '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M1 3h3l3.5 13h12l2.5-9H6"/><circle cx="9" cy="20.5" r="1.8"/><circle cx="18" cy="20.5" r="1.8"/>',
+  '<circle cx="8" cy="7" r="4.5"/><circle cx="18" cy="8" r="3.4"/><path d="M0 20c0-9 16-9 16 0q0 2-2 2H2q-2 0-2-2M15 14q9-2 9 6h-6q0-4-3-6"/>'
+];
+let weekly=false;
 function go(t) {
   if (!ready) return;
+  if(t===0){weekly=false;offset=0;day=(new Date().getDay()+6)%7}
   tab = t;
   render();
-  scrollTo(0, 0);
+  scrollTo(0,0);
 }
 function render() {
-  $("profile").innerHTML = esc(state.names[person]) + " ▾";
-  $("nav").innerHTML = ["식단표", "레시피", "장보기", "우리 가족"]
-    .map(
-      (n, i) =>
-        '<button onclick="go(' +
-        i +
-        ')" class="' +
-        (tab === i ? "on" : "") +
-        '"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="' +
-        [
-          "M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2",
-          "M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14",
-          "M3 8h18l-2 13H5zM8 10V6a4 4 0 0 1 8 0v4",
-          "M12 21S1 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8Q23 14 12 21Z",
-        ][i] +
-        '"/></svg>' +
-        n +
-        "</button>",
-    )
-    .join("");
-  [home, book, shop, family][tab]();
+  $("profile").hidden=false;
+  $("profile").innerHTML = esc(state.names[person]) + ' <span aria-hidden="true">⌄</span>';
+  $("nav").hidden=false;
+  $("nav").innerHTML = ["홈","레시피","장보기","우리 가족"].map((n,i)=>
+    `<button onclick="go(${i})" ${tab===i?'aria-current="page" class="on"':''}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icons[i]}</svg>${n}</button>`).join('');
+  app.className=['dashboard','recipebook','shopping','family'][tab];
+  [weekly?planner:home,book,shop,family][tab]();
 }
 function stars(id, p = person, detail = false) {
   return (
@@ -216,20 +186,46 @@ function rate(id, p, n, d) {
   );
 }
 function card(r, k) {
-  let id = r.id,
-    i = recipes().findIndex((a) => a.id === id);
-  return `<article class=card><button aria-label="${esc(r.name)} 열기" class=food style="background:${["#fff1d8", "#e9f2df", "#fce8df"][r.type]}" onclick="detail('${id}')">${bowl(i)}</button><div class=grow><div class=bar><span class=tag>${types[r.type]}</span><small>${esc(r.time)}분 ${avg(id) ? " · ★ " + avg(id).toFixed(1) : ""}</small>${k != null ? '<button class=mini onclick="swap(' + k + ')">교체</button>' : ""}</div><button class=title onclick="detail('${id}')">${esc(r.name)}</button>${blocked(r) ? '<small style="color:#a23e21">제외 재료 확인</small>' : ""}${stars(id)}</div></article>`;
+  const id = r.id;
+  return `<article class=card><button aria-label="${esc(r.name)} 열기" class=food  onclick="detail('${id}')">${dish(r)}</button><div class=grow><div class=bar><span class=tag>${types[r.type]}</span><small>${esc(r.time)}분 ${avg(id) ? " · ★ " + avg(id).toFixed(1) : ""}</small>${k != null ? '<button class=mini onclick="swap(' + k + ')">교체</button>' : ""}</div><button class=title onclick="detail('${id}')">${esc(r.name)}</button>${blocked(r) ? '<small style="color:#a23e21">제외 재료 확인</small>' : ""}${stars(id)}</div></article>`;
 }
 function month() {
   return `<div class=bar style="margin-top:14px"><button class=soft onclick="offset--;render()">이전 주</button><button onclick="offset=0;day=(new Date().getDay()+6)%7;render()">${short(0)} – ${short(6)}</button><button class=soft onclick="offset++;render()">다음 주</button></div>`;
 }
-function home() {
-  app.innerHTML = `<section class=hero><p>어른 2명 · 24개월 · 36개월</p><h1>${offset === 0 ? "이번 주" : offset === 1 ? "다음 주" : date(0).getMonth() + 1 + "월"} 가족 식단</h1><button class=solid onclick="suggest()">✦ 일주일 추천받기</button>${bowl(1, true)}</section>${month()}<div class=week>${arr(
+function openWeek(){
+  weekly=true;tab=0;render();scrollTo(0,0);
+}
+function home(){
+  const {total,priced}=shoppingData();
+  const today=!offset&&day===(new Date().getDay()+6)%7;
+  const range=offset===0?'이번 주':offset===1?'다음 주':offset===-1?'지난주':short(0)+' 주간';
+  const rows=plan().slice(day*3,day*3+3).map((id,t)=>{
+    const r=get(id);
+    return `<div class="meal">
+      <button class="openDish" onclick="detail('${id}')">${dish(r)}<span class="mealText"><small>${types[t]}${avg(id)?' · ★ '+avg(id).toFixed(1):''}</small><strong>${esc(r.name)}</strong>${blocked(r)?'<small class="warn">제외 재료 확인</small>':''}</span></button>
+      <button class="replace" aria-label="${types[t]} 교체" onclick="swap(${day*3+t})">교체</button>
+    </div>`;
+  }).join('');
+  app.innerHTML=`<div class="homegrid"><section class="panel meals">
+    <div class=bar><button class="sectionTitle" onclick="openWeek()">${today?'오늘의 식단':short(day)+' 식단'}${chevron}</button>
+    <button class="weekday" onclick="openWeek()">${days[day]}요일</button></div>
+    <div class=mealRows>${rows}</div>
+    <button class="wide soft" onclick="openWeek()">${range} 식단 보기</button>
+  </section>
+  <section class="panel grocery">
+    <div class=summary><div><button class="sectionTitle" onclick="go(2)">${range} 장보기${chevron}</button>
+    <div class="amount">${total.toLocaleString("ko-KR")}원</div>
+    <small>${priced?'예상 금액 · '+priced+'개 입력':'예상 금액 · 미입력'}</small></div>${picture(0)}</div>
+    <button class="wide solid" onclick="go(2)">장보기 목록 보기</button>
+  </section></div>`;
+}
+function planner() {
+  app.innerHTML = `<div class=bar><h1>주간 식단</h1><button class=solid onclick="suggest()">일주일 추천받기</button></div>${month()}<div class=week>${arr(
     7,
   )
     .map(
       (i) =>
-        `<button class="${day === i ? "active" : !offset && i === (new Date().getDay() + 6) % 7 ? "today" : ""}" onclick="day=${i};home()"><span>${days[i]}</span><b>${date(i).getDate()}</b></button>`,
+        `<button class="${day === i ? "active" : !offset && i === (new Date().getDay() + 6) % 7 ? "today" : ""}" onclick="day=${i};planner()"><span>${days[i]}</span><b>${date(i).getDate()}</b></button>`,
     )
     .join(
       "",
@@ -246,7 +242,7 @@ function overview() {
     arr(7)
       .map(
         (i) =>
-          `<button class=list onclick="day=${i};box.close();go(0)"><b>${short(i)} (${days[i]})</b><br><small>${plan()
+          `<button class=list onclick="day=${i};box.close();openWeek()"><b>${short(i)} (${days[i]})</b><br><small>${plan()
             .slice(i * 3, i * 3 + 3)
             .map((id) => esc(get(id).name))
             .join(" · ")}</small></button>`,
@@ -342,7 +338,7 @@ function detail(id) {
   let r = get(id);
   modal(
     r.name,
-    `<small>${types[r.type]} · ${r.time}분 · 가족 4인 기준</small><h3>재료</h3><p class=pre>${esc(r.ing).replaceAll(",", " · ")}</p><h3>만드는 법</h3><ol>${r.steps
+    `<div class="dishTop">${dish(r)}<div><small>${types[r.type]} · ${r.time}분 · 가족 4인 기준</small><br><b>${esc(state.names[person])}의 별점</b>${stars(id,person,true)}</div></div><h3>재료</h3><p class=pre>${esc(r.ing).replaceAll(",", " · ")}</p><h3>만드는 법</h3><ol>${r.steps
       .split(/\n|(?<=\.) +/)
       .filter(Boolean)
       .map((s) => "<li>" + esc(s) + "</li>")
@@ -372,7 +368,7 @@ function edit(id, t = 0) {
 }
 let namesForShop = [],
   basket = [];
-function shop() {
+function shoppingData() {
   let list = new Map();
   for (let id of plan())
     for (let part of get(id).ing.split(/[,\n]/)) {
@@ -400,6 +396,11 @@ function shop() {
     (v, l) => v + (Number(state.prices?.[week()]?.[l]) || 0),
     0,
   );
+  const priced = basket.filter(l=>state.prices?.[week()]?.[l]!=null).length;
+  return {total,list,priced,count:basket.length};
+}
+function shop() {
+  const {list,total}=shoppingData();
   app.innerHTML =
     "<h1>장보기</h1>" +
     month() +

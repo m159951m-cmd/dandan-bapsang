@@ -17,7 +17,8 @@ function lock(message,user) {
   profileButton.hidden=true;
   menu.innerHTML='';
   menu.hidden=true;
-  area.innerHTML='<section class="hero"><h1>우리 가족 식단</h1><p style="max-width:64%;margin:10px 0">가족이 함께 고르고 별점을 남기는 일주일 밥상</p>'+bowl(1,true)+'</section><p class="note" id="loginNotice"></p><button class="wide solid" id="login"></button>';
+  area.className='welcome';
+  area.innerHTML='<section class="panel"><div class="welcomeArt">'+picture(0)+'</div><h1>우리 가족 식단</h1><p id="loginNotice"></p><button class="wide solid" id="login"></button></section>';
   document.getElementById('loginNotice').textContent=message;
   const button=document.getElementById('login');
   button.textContent=user?'로그아웃하고 계정 바꾸기':'Google 계정으로 로그인';

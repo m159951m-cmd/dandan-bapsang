@@ -2,30 +2,17 @@
 <html lang="ko">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1,viewport-fit=cover"
-  /><meta name="theme-color" content="#fffdf8" /><title>
+    content="width=device-width,initial-scale=1,viewport-fit=cover,viewport-fit=cover"
+  /><meta name="theme-color" content="#f2f4f6" /><title>
     단단이밥상 · 우리 가족 식단
   </title>
   <link rel="stylesheet" href="./style.css" />
   <header>
-    <strong class="row"
-      ><svg width="36" height="36" viewBox="0 0 40 40">
-        <path d="M3 18a17 17 0 0 0 34 0" fill="#246449" />
-        <path
-          d="M20 17Q4 17 6 4Q19 3 20 17M21 16Q21 2 34 3Q35 16 21 16"
-          fill="#81a455"
-        />
-        <path
-          d="M14 24q6 8 12 0"
-          fill="none"
-          stroke="white"
-          stroke-width="2.5"
-        /></svg
-      >단단이밥상</strong
-    ><button class="soft" id="profile" onclick="members()">우리 가족</button>
+    <button class="brand" onclick="go(0)" aria-label="단단이밥상 홈"><span class="art logo"></span>단단이밥상</button>
+    <button id="profile" hidden onclick="members()"></button>
   </header>
   <main id="app">식단을 불러오고 있어요…</main>
-  <nav id="nav"></nav>
+  <nav hidden aria-label="주 메뉴" id="nav"></nav>
   <dialog id="box"></dialog>
   <div id="msg" role="status"></div>
   <script src="./recipes.js"></script>
